@@ -1,0 +1,149 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * A standalone generator, for projects with no framework console.
+ *
+ *     vendor/bin/test-cards visa --count=5
+ *     vendor/bin/test-cards maestro --length=19 --format=csv
+ *     vendor/bin/test-cards validate "4111 1111 1111 1111"
+ *
+ * Laravel and Symfony users have richer versions of the same thing:
+ * `php artisan test-cards:generate` and `bin/console test-cards:generate`.
+ */
+
+use CCGenerator\TestCards\Brand;
+use CCGenerator\TestCards\CardService;
+use CCGenerator\TestCards\Exception\TestCardsException;
+
+exit((static function (array $argv): int {
+    foreach ([
+        __DIR__ . '/../vendor/autoload.php',       // running from a clone
+        __DIR__ . '/../../../autoload.php',        // installed as a dependency
+        __DIR__ . '/../../vendor/autoload.php',
+    ] as $autoload) {
+        if (is_file($autoload)) {
+            require $autoload;
+            break;
+        }
+    }
+
+    if (!class_exists(CardService::class)) {
+        fwrite(\STDERR, "Could not locate the Composer autoloader. Run `composer install` first.\n");
+
+        return 1;
+    }
+
+    $args = \array_slice($argv, 1);
+    $options = ['count' => 1, 'length' => null, 'seed' => null, 'format' => 'table'];
+    $positional = [];
+
+    foreach ($args as $arg) {
+        if (1 === preg_match('/^--([a-z]+)(?:=(.*))?$/', $arg, $m)) {
+            $options[$m[1]] = $m[2] ?? true;
+            continue;
+        }
+
+        $positional[] = $arg;
+    }
+
+    if (isset($options['help']) || isset($options['h'])) {
+        echo usage();
+
+        return 0;
+    }
+
+    if (isset($options['version'])) {
+        echo "ccgenerator/test-cards\n";
+
+        return 0;
+    }
+
+    $cards = null === $options['seed'] ? new CardService() : CardService::seeded((int) $options['seed']);
+
+    // `test-cards validate <pan>`
+    if (($positional[0] ?? null) === 'validate') {
+        $pan = $positional[1] ?? '';
+        $result = $cards->validate($pan);
+
+        echo json_encode($result->toArray(), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES), "\n";
+
+        return $result->valid ? 0 : 1;
+    }
+
+    try {
+        $generated = $cards->many(
+            max(1, (int) $options['count']),
+            $positional[0] ?? null,
+            null === $options['length'] ? null : (int) $options['length'],
+        );
+    } catch (TestCardsException $e) {
+        fwrite(\STDERR, $e->getMessage() . "\n\n" . usage());
+
+        return 1;
+    }
+
+    $rows = array_map(static fn ($card): array => $card->toArray(), $generated);
+
+    switch ((string) $options['format']) {
+        case 'json':
+            echo json_encode($rows, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES), "\n";
+            break;
+
+        case 'csv':
+            echo "network,pan,cvv,expiry_month,expiry_year\n";
+            foreach ($rows as $row) {
+                echo implode(',', [$row['network'], $row['pan'], $row['cvv'], $row['expiryMonth'], $row['expiryYear']]), "\n";
+            }
+            break;
+
+        case 'pan':
+            foreach ($rows as $row) {
+                echo $row['pan'], "\n";
+            }
+            break;
+
+        default:
+            foreach ($rows as $row) {
+                printf(
+                    "%-18s %-25s cvv %-5s %s/%s\n",
+                    $row['networkName'],
+                    $row['formatted'],
+                    $row['cvv'],
+                    $row['expiryMonth'],
+                    substr($row['expiryYear'], -2),
+                );
+            }
+    }
+
+    return 0;
+})($argv));
+
+function usage(): string
+{
+    $networks = implode(', ', Brand::keys());
+
+    return <<<TXT
+        test-cards — synthetic, Luhn-valid card numbers for testing card input
+
+        Usage:
+          test-cards [network] [options]
+          test-cards validate <number>
+
+        Networks:
+          {$networks}
+
+        Options:
+          --count=N     How many cards (default 1)
+          --length=N    Force a length the network actually issues
+          --seed=N      Reproducible output — the same seed gives the same cards
+          --format=F    table (default), json, csv or pan
+          --help        This text
+
+        The numbers are synthetic: no account, no balance, declined by any real
+        gateway. Gateway sandbox numbers: https://ccgenerator.org/test-card-numbers/
+
+        TXT;
+}

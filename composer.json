@@ -1,0 +1,93 @@
+{
+    "name": "ccgenerator/test-cards",
+    "description": "Synthetic, Luhn-valid payment card numbers for testing card input. Framework-agnostic core with first-class Laravel and Symfony integration: validation rules, a Faker provider, console commands. No dependencies, no network calls, no real card data.",
+    "type": "library",
+    "keywords": [
+        "test-cards",
+        "credit-card",
+        "luhn",
+        "payment",
+        "testing",
+        "qa",
+        "fixtures",
+        "test-data",
+        "card-validation",
+        "faker",
+        "laravel",
+        "symfony",
+        "iin",
+        "bin",
+        "pan",
+        "sandbox",
+        "pci"
+    ],
+    "homepage": "https://ccgenerator.org/",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "CC Generator Editorial Team",
+            "email": "hello@ccgenerator.org",
+            "homepage": "https://ccgenerator.org/editorial-team/"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/ccgeneratororg/ccgenerator-php/issues",
+        "source": "https://github.com/ccgeneratororg/ccgenerator-php",
+        "docs": "https://ccgenerator.org/guides/"
+    },
+    "require": {
+        "php": "^8.1"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.23",
+        "orchestra/testbench": "^8.0 || ^9.0 || ^10.0 || ^11.0",
+        "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0",
+        "symfony/config": "^6.4 || ^7.0",
+        "symfony/console": "^6.4 || ^7.0",
+        "symfony/dependency-injection": "^6.4 || ^7.0",
+        "symfony/http-kernel": "^6.4 || ^7.0",
+        "symfony/validator": "^6.4 || ^7.0"
+    },
+    "suggest": {
+        "fakerphp/faker": "Adds testCardNumber() and friends to model factories (auto-registered in Laravel)",
+        "illuminate/support": "Enables the Laravel service provider, facade, validation rule and Artisan commands",
+        "symfony/http-kernel": "Enables the Symfony bundle",
+        "symfony/validator": "Enables the TestCardNumber constraint",
+        "symfony/console": "Enables the bin/console commands"
+    },
+    "autoload": {
+        "psr-4": {
+            "CCGenerator\\TestCards\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "CCGenerator\\TestCards\\Tests\\": "tests/"
+        }
+    },
+    "bin": [
+        "bin/test-cards"
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [
+                "CCGenerator\\TestCards\\Laravel\\TestCardsServiceProvider"
+            ],
+            "aliases": {
+                "TestCards": "CCGenerator\\TestCards\\Laravel\\TestCardsFacade"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.x-dev"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:coverage": "phpunit --coverage-text"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
