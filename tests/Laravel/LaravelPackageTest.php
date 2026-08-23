@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CCGenerator\TestCards\Tests\Integration;
+namespace CCGenerator\TestCards\Tests\Laravel;
 
 use CCGenerator\TestCards\Brand;
 use CCGenerator\TestCards\CardService;

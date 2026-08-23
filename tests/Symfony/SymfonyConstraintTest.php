@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CCGenerator\TestCards\Tests\Integration;
+namespace CCGenerator\TestCards\Tests\Symfony;
 
 use CCGenerator\TestCards\Symfony\Validator\TestCardNumber;
 use CCGenerator\TestCards\TestCards;

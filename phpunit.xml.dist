@@ -6,12 +6,24 @@
          failOnWarning="true"
          failOnRisky="true"
          cacheDirectory=".phpunit.cache">
+    <!--
+        One suite per optional dependency, so a runtime that cannot install a
+        bridge can still run everything else. PHP 8.1 is the live case: no
+        Testbench release supports it any more, but the core and the Symfony
+        bridge run there perfectly well.
+    -->
     <testsuites>
         <testsuite name="unit">
             <directory>tests/Unit</directory>
         </testsuite>
-        <testsuite name="integration">
-            <directory>tests/Integration</directory>
+        <testsuite name="faker">
+            <directory>tests/Faker</directory>
+        </testsuite>
+        <testsuite name="symfony">
+            <directory>tests/Symfony</directory>
+        </testsuite>
+        <testsuite name="laravel">
+            <directory>tests/Laravel</directory>
         </testsuite>
     </testsuites>
     <source>

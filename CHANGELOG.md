@@ -25,7 +25,7 @@ First public release.
   per failure reason, a Faker provider for model factories
   (`$this->faker->testCardNumber()`), `test-cards:generate` and
   `test-cards:validate` Artisan commands, publishable config and language files.
-  Laravel 10 through 13.
+  Laravel 11 through 13.
 - **Symfony bridge.** `CCGeneratorTestCardsBundle` with autowired services, the
   `#[TestCardNumber]` validator constraint with per-failure violation codes, and
   `test-cards:generate` / `test-cards:validate` console commands. Symfony 6.4

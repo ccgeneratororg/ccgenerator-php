@@ -92,10 +92,14 @@ functions over a rule table, with no I/O.
 
 | Requirement | Supported |
 |---|---|
-| PHP | 8.1, 8.2, 8.3, 8.4, 8.5 |
-| Laravel | 10, 11, 12, 13 (auto-discovered) |
-| Symfony | 6.4, 7.x |
+| PHP | 8.1 – 8.5 |
+| Laravel | 11, 12, 13 (auto-discovered) — needs PHP 8.2+, because Laravel 11 does |
+| Symfony | 6.4 LTS, 7.x — PHP 8.1 included |
 | Runtime dependencies | none |
+
+The Laravel bridge still runs on Laravel 10, but that release is end-of-life and
+Composer now refuses to install it over security advisories, so it is no longer
+covered by CI.
 
 ## Quick start (any PHP project)
 

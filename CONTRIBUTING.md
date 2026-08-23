@@ -48,13 +48,20 @@ composer test
 [Testbench](https://packages.tools/testbench.html) and the Symfony suite builds
 a real container, so both bridges are exercised rather than described.
 
-To check one bridge while working on it:
+There is one suite per optional dependency, so a runtime that cannot install a
+bridge can still run everything else:
 
 ```sh
 vendor/bin/phpunit --testsuite unit
-vendor/bin/phpunit --filter LaravelPackageTest
-vendor/bin/phpunit --filter SymfonyBundleTest
+vendor/bin/phpunit --testsuite symfony
+vendor/bin/phpunit --testsuite laravel
+vendor/bin/phpunit --testsuite unit,faker,symfony   # what CI runs on PHP 8.1
 ```
+
+PHP 8.1 is the live case for that split: no Testbench release supports it any
+more, because the only one that ever did resolves against Laravel 10, which
+Composer now blocks on security advisories. The core and the Symfony bridge
+still support 8.1 and are tested there.
 
 ## Translations
 

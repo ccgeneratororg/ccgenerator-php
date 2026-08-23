@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CCGenerator\TestCards\Tests\Integration;
+namespace CCGenerator\TestCards\Tests\Faker;
 
 use CCGenerator\TestCards\Card;
 use CCGenerator\TestCards\CardService;
