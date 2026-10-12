@@ -9,6 +9,9 @@
 Synthetic, Luhn-valid payment card numbers for testing card input, with
 first-class Laravel and Symfony integration.
 
+The PHP package behind [CC Generator](https://ccgenerator.org) — the same
+generator that runs at [ccgenerator.org](https://ccgenerator.org), as a library.
+
 Zero runtime dependencies. No network calls. No real card data.
 
 ```php
